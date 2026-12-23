@@ -1,0 +1,530 @@
+{
+  "version": "1.0.0",
+  "rules": [
+    {
+      "rule_id": "BUY-001",
+      "category": "buying",
+      "name": "Price Exceeds Maximum Budget",
+      "goal_scope": ["Buying", "Investing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "asking_price", "op": ">", "value_fact": "max_budget"},
+        {"fact": "financing_required", "op": "==", "value": false}
+      ],
+      "action": "flag_financially_unsuitable",
+      "severity": "critical",
+      "score_impact": {"financial": -35},
+      "explanation": "The property asking price exceeds your declared maximum budget and no financing or negotiation strategy is active.",
+      "recommendation": "Negotiate the asking price, explore mortgage financing, or consider smaller or alternative-location properties within budget.",
+      "required_facts": ["asking_price", "max_budget", "financing_required"]
+    },
+    {
+      "rule_id": "BUY-002",
+      "category": "buying",
+      "name": "Transaction Costs Exceed Remaining Funds",
+      "goal_scope": ["Buying", "Investing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "asking_price", "op": "<=", "value_fact": "max_budget"},
+        {"fact": "transaction_costs", "op": ">", "value_fact": "remaining_funds_after_purchase"}
+      ],
+      "action": "flag_affordability_shortfall",
+      "severity": "high",
+      "score_impact": {"financial": -25},
+      "explanation": "Although the base price fits your budget, estimated closing, tax, legal, and registration costs exceed your remaining available funds.",
+      "recommendation": "Ensure liquid reserves cover stamp duty, transfer fees, legal fees, and emergency buffer before committing.",
+      "required_facts": ["asking_price", "max_budget", "transaction_costs", "remaining_funds_after_purchase"]
+    },
+    {
+      "rule_id": "BUY-003",
+      "category": "buying",
+      "name": "Unverified Ownership Documents",
+      "goal_scope": ["Buying", "Investing", "Building / Construction", "Developing"],
+      "operator": "OR",
+      "conditions": [
+        {"fact": "ownership_verified", "op": "==", "value": false},
+        {"fact": "ownership_verified", "op": "==", "value": "unverified"}
+      ],
+      "action": "flag_unresolved_ownership",
+      "severity": "critical",
+      "score_impact": {"legal": -40},
+      "explanation": "Ownership documents have not been verified; legal title cannot be treated as safe.",
+      "recommendation": "Commission a formal title search and legal verification through a qualified property lawyer and official land registry before paying any token or deposit.",
+      "required_facts": ["ownership_verified"]
+    },
+    {
+      "rule_id": "BUY-004",
+      "category": "buying",
+      "name": "Poor Condition with Unknown Repair Costs",
+      "goal_scope": ["Buying", "Investing", "Renting (Tenant)"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "building_condition", "op": "in", "value": ["Poor", "Needs Major Repair"]},
+        {"fact": "renovation_cost_known", "op": "==", "value": false}
+      ],
+      "action": "increase_uncertainty_recommend_inspection",
+      "severity": "high",
+      "score_impact": {"condition": -30},
+      "explanation": "The property is in poor condition and repair costs are unknown, creating substantial budget and safety uncertainty.",
+      "recommendation": "Arrange a licensed structural and MEP (electrical/plumbing) inspection with itemized repair quotes before making an offer.",
+      "required_facts": ["building_condition", "renovation_cost_known"]
+    },
+    {
+      "rule_id": "BUY-005",
+      "category": "buying",
+      "name": "Conditional Suitability Due to Unresolved Critical Risks",
+      "goal_scope": ["Buying", "Investing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "requirement_match_ratio", "op": ">=", "value": 0.7},
+        {"fact": "has_critical_or_high_risk", "op": "==", "value": true}
+      ],
+      "action": "classify_conditionally_suitable",
+      "severity": "high",
+      "score_impact": {},
+      "explanation": "The property aligns well with your functional requirements, but unresolved critical or high risks prevent an unconditional recommendation.",
+      "recommendation": "Make any offer strictly contingent on resolving the flagged legal, structural, or financial risks.",
+      "required_facts": ["requirement_match_ratio", "has_critical_or_high_risk"]
+    },
+    {
+      "rule_id": "BUY-006",
+      "category": "buying",
+      "name": "Suspiciously Below-Market Asking Price",
+      "goal_scope": ["Buying", "Investing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "price_to_market_ratio", "op": "<", "value": 0.80}
+      ],
+      "action": "flag_below_market_anomaly",
+      "severity": "high",
+      "score_impact": {"legal": -10, "condition": -10},
+      "explanation": "The asking price is more than 20% below comparable market estimates. A steep discount may indicate title disputes, structural defects, encumbrances, urgent distress sale, or location drawbacks rather than a simple bargain.",
+      "recommendation": "Investigate why the price is discounted: verify title, litigation status, structural integrity, and comparable recent sales.",
+      "required_facts": ["price_to_market_ratio"]
+    },
+    {
+      "rule_id": "BUY-007",
+      "category": "buying",
+      "name": "Incomplete Area Infrastructure",
+      "goal_scope": ["Buying", "Investing", "Building / Construction", "Developing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "infrastructure_complete", "op": "==", "value": false}
+      ],
+      "action": "assess_infrastructure_impact",
+      "severity": "moderate",
+      "score_impact": {"location": -20, "investment": -15},
+      "explanation": "Incomplete utilities, roads, or civic infrastructure reduce immediate usability, increase holding risk, and may delay resale or rental absorption.",
+      "recommendation": "Verify utility connection timelines (water, electricity, gas, sewerage) and factor development delays into your holding horizon.",
+      "required_facts": ["infrastructure_complete"]
+    },
+    {
+      "rule_id": "BUY-008",
+      "category": "buying",
+      "name": "Overpriced Relative to Market Comparables",
+      "goal_scope": ["Buying", "Investing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "price_to_market_ratio", "op": ">", "value": 1.15}
+      ],
+      "action": "flag_overpricing",
+      "severity": "moderate",
+      "score_impact": {"financial": -20},
+      "explanation": "The asking price is more than 15% above the estimated comparable market value, reducing upside and increasing downside risk.",
+      "recommendation": "Counter-offer closer to verified comparable sales or evaluate alternative properties.",
+      "required_facts": ["price_to_market_ratio"]
+    },
+    {
+      "rule_id": "BUY-009",
+      "category": "buying",
+      "name": "High Debt-Service Burden",
+      "goal_scope": ["Buying", "Investing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "dti_housing_ratio", "op": ">", "value": 0.40}
+      ],
+      "action": "flag_high_debt_burden",
+      "severity": "high",
+      "score_impact": {"financial": -25},
+      "explanation": "Estimated monthly housing debt payments exceed 40% of declared monthly income, creating financial stress risk.",
+      "recommendation": "Increase the down payment, extend the loan term, or target a lower-priced property to keep housing costs manageable.",
+      "required_facts": ["dti_housing_ratio"]
+    },
+    {
+      "rule_id": "BUY-010",
+      "category": "buying",
+      "name": "Low Cash Reserve Post-Purchase",
+      "goal_scope": ["Buying", "Investing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "emergency_reserve_months", "op": "<", "value": 3}
+      ],
+      "action": "flag_low_emergency_reserve",
+      "severity": "moderate",
+      "score_impact": {"financial": -15},
+      "explanation": "Remaining liquid funds after purchase and closing costs cover fewer than 3 months of expenses/installments.",
+      "recommendation": "Maintain at least 3–6 months of emergency reserves before finalizing the purchase.",
+      "required_facts": ["emergency_reserve_months"]
+    },
+    {
+      "rule_id": "SELL-001",
+      "category": "selling",
+      "name": "Asking Price Significantly Above Market",
+      "goal_scope": ["Selling"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "price_to_market_ratio", "op": ">", "value": 1.15}
+      ],
+      "action": "recommend_price_reduction",
+      "severity": "moderate",
+      "score_impact": {"financial": -15},
+      "explanation": "Your asking price exceeds estimated comparable market value by over 15%, which typically prolongs time on market and weakens negotiation leverage.",
+      "recommendation": "Adjust listing price closer to verified comparable sales or justify the premium with documented upgrades.",
+      "required_facts": ["price_to_market_ratio"]
+    },
+    {
+      "rule_id": "SELL-002",
+      "category": "selling",
+      "name": "Improve Condition Before Selling",
+      "goal_scope": ["Selling"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "building_condition", "op": "in", "value": ["Poor", "Fair", "Needs Minor Repair"]},
+        {"fact": "selling_urgency", "op": "in", "value": ["Low", "Moderate"]}
+      ],
+      "action": "recommend_pre_sale_improvement",
+      "severity": "low",
+      "score_impact": {"condition": -10},
+      "explanation": "With moderate or low urgency, targeted cosmetic and maintenance repairs often yield higher net proceeds than selling as-is.",
+      "recommendation": "Address visible defects (paint, leaks, fixtures) where expected value uplift exceeds repair cost.",
+      "required_facts": ["building_condition", "selling_urgency"]
+    },
+    {
+      "rule_id": "SELL-003",
+      "category": "selling",
+      "name": "Missing Seller Documentation",
+      "goal_scope": ["Selling"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "ownership_verified", "op": "==", "value": false}
+      ],
+      "action": "flag_seller_doc_readiness",
+      "severity": "high",
+      "score_impact": {"legal": -30},
+      "explanation": "Incomplete or unverified title and tax clearance records will delay buyer financing and closing.",
+      "recommendation": "Assemble clear title deed, mutation/Fard/tax receipts, and NOC before listing.",
+      "required_facts": ["ownership_verified"]
+    },
+    {
+      "rule_id": "SELL-004",
+      "category": "selling",
+      "name": "Consider Renting Instead of Discounted Sale",
+      "goal_scope": ["Selling"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "selling_urgency", "op": "==", "value": "Low"},
+        {"fact": "gross_rental_yield", "op": ">=", "value": 5.0}
+      ],
+      "action": "suggest_hold_and_rent",
+      "severity": "low",
+      "score_impact": {},
+      "explanation": "Since selling urgency is low and estimated gross rental yield is healthy (>=5%), leasing the property could generate income while waiting for stronger market conditions.",
+      "recommendation": "Compare net rental cash flow against your alternative investment return on net sale proceeds.",
+      "required_facts": ["selling_urgency", "gross_rental_yield"]
+    },
+    {
+      "rule_id": "RENT-001",
+      "category": "renting",
+      "name": "Rent Exceeds Tenant Monthly Budget",
+      "goal_scope": ["Renting (Tenant)"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "monthly_rent", "op": ">", "value_fact": "max_monthly_rent_budget"}
+      ],
+      "action": "flag_rent_over_budget",
+      "severity": "critical",
+      "score_impact": {"financial": -35},
+      "explanation": "The monthly rent exceeds your declared maximum rental budget even before utilities and maintenance charges.",
+      "recommendation": "Negotiate rent, look in adjacent localities, or adjust property size requirements.",
+      "required_facts": ["monthly_rent", "max_monthly_rent_budget"]
+    },
+    {
+      "rule_id": "RENT-002",
+      "category": "renting",
+      "name": "Rent Burden Above 35% of Income",
+      "goal_scope": ["Renting (Tenant)"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "rent_to_income_ratio", "op": ">", "value": 0.35}
+      ],
+      "action": "flag_high_rent_burden",
+      "severity": "high",
+      "score_impact": {"financial": -25},
+      "explanation": "Total monthly rent exceeds 35% of your declared monthly income, leaving limited margin for utilities, deposits, and savings.",
+      "recommendation": "Target properties where rent plus fixed utilities stays at or below 30–35% of monthly income.",
+      "required_facts": ["rent_to_income_ratio"]
+    },
+    {
+      "rule_id": "RENT-003",
+      "category": "renting",
+      "name": "Unclear Lease & Maintenance Responsibilities",
+      "goal_scope": ["Renting (Tenant)", "Leasing (Landlord)"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "lease_terms_clear", "op": "==", "value": false}
+      ],
+      "action": "flag_ambiguous_lease_terms",
+      "severity": "moderate",
+      "score_impact": {"legal": -20},
+      "explanation": "Maintenance responsibilities, annual rent escalation caps, or deposit refund terms are not clearly defined.",
+      "recommendation": "Document repair thresholds, utility meters, notice period, and deposit return conditions in a written registered lease.",
+      "required_facts": ["lease_terms_clear"]
+    },
+    {
+      "rule_id": "RENT-004",
+      "category": "renting",
+      "name": "High Vacancy Risk for Landlord",
+      "goal_scope": ["Leasing (Landlord)", "Investing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "vacancy_rate_pct", "op": ">", "value": 15.0}
+      ],
+      "action": "flag_high_vacancy_risk",
+      "severity": "high",
+      "score_impact": {"investment": -20, "financial": -10},
+      "explanation": "An assumed or local vacancy rate above 15% significantly erodes effective rental income.",
+      "recommendation": "Verify local rental demand, consider competitive pricing, or offer flexible lease terms to improve occupancy.",
+      "required_facts": ["vacancy_rate_pct"]
+    },
+    {
+      "rule_id": "INV-001",
+      "category": "investment",
+      "name": "Low Net Rental Yield Warning",
+      "goal_scope": ["Investing", "Leasing (Landlord)"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "net_rental_yield", "op": "<", "value_fact": "target_net_yield"}
+      ],
+      "action": "flag_investment_performance",
+      "severity": "moderate",
+      "score_impact": {"investment": -20, "financial": -15},
+      "explanation": "The estimated net rental yield is below your selected target return threshold.",
+      "recommendation": "Compare alternative properties, negotiate purchase price down, or verify whether operating expenses are overstated.",
+      "required_facts": ["net_rental_yield", "target_net_yield"]
+    },
+    {
+      "rule_id": "INV-002",
+      "category": "investment",
+      "name": "Negative Annual Cash Flow",
+      "goal_scope": ["Investing", "Leasing (Landlord)"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "annual_cash_flow", "op": "<", "value": 0}
+      ],
+      "action": "flag_negative_cash_flow",
+      "severity": "high",
+      "score_impact": {"financial": -25, "investment": -20},
+      "explanation": "Projected rental income does not cover operating expenses and debt service, resulting in negative cash flow.",
+      "recommendation": "Verify whether appreciation assumptions justify negative carry, increase down payment, or select a higher-yielding asset.",
+      "required_facts": ["annual_cash_flow"]
+    },
+    {
+      "rule_id": "INV-003",
+      "category": "investment",
+      "name": "Zero Rental Income on Income-Focused Investment",
+      "goal_scope": ["Investing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "investment_focus", "op": "==", "value": "Rental Income"},
+        {"fact": "annual_rental_income", "op": "<=", "value": 0}
+      ],
+      "action": "flag_zero_income_contradiction",
+      "severity": "critical",
+      "score_impact": {"investment": -40},
+      "explanation": "You selected a rental-income investment strategy, but expected rental income is zero or unprovided.",
+      "recommendation": "Provide realistic market rent estimates or switch strategy to capital-appreciation land banking.",
+      "required_facts": ["investment_focus", "annual_rental_income"]
+    },
+    {
+      "rule_id": "INV-004",
+      "category": "investment",
+      "name": "Unrealistic Appreciation Assumption",
+      "goal_scope": ["Investing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "expected_appreciation_pct", "op": ">", "value": 25.0}
+      ],
+      "action": "flag_optimistic_appreciation",
+      "severity": "moderate",
+      "score_impact": {"investment": -10},
+      "explanation": "An assumed annual appreciation above 25% is aggressive and speculative without verified infrastructure catalysts.",
+      "recommendation": "Stress-test the investment under conservative (0–5%) and moderate (5–10%) appreciation scenarios.",
+      "required_facts": ["expected_appreciation_pct"]
+    },
+    {
+      "rule_id": "INV-005",
+      "category": "investment",
+      "name": "Positive Cash-on-Cash Return",
+      "goal_scope": ["Investing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "cash_on_cash_return", "op": ">=", "value": 6.0},
+        {"fact": "annual_cash_flow", "op": ">", "value": 0}
+      ],
+      "action": "highlight_strong_cash_flow",
+      "severity": "positive",
+      "score_impact": {"investment": 10, "financial": 10},
+      "explanation": "The property generates positive pre-tax cash flow with a healthy cash-on-cash return (>=6%).",
+      "recommendation": "Validate expense assumptions and tenant creditworthiness before finalizing.",
+      "required_facts": ["cash_on_cash_return", "annual_cash_flow"]
+    },
+    {
+      "rule_id": "RISK-001",
+      "category": "risk",
+      "name": "Active Legal Dispute or Encumbrance",
+      "goal_scope": ["Buying", "Selling", "Investing", "Building / Construction", "Developing"],
+      "operator": "OR",
+      "conditions": [
+        {"fact": "pending_litigation", "op": "==", "value": true},
+        {"fact": "has_encumbrance_or_lien", "op": "==", "value": true}
+      ],
+      "action": "flag_critical_legal_risk",
+      "severity": "critical",
+      "score_impact": {"legal": -50},
+      "explanation": "Pending litigation, liens, or undisclosed encumbrances pose severe legal risk to ownership transfer and financing.",
+      "recommendation": "Do not proceed unless cleared through official court/registry release and verified by independent legal counsel.",
+      "required_facts": ["pending_litigation", "has_encumbrance_or_lien"]
+    },
+    {
+      "rule_id": "RISK-002",
+      "category": "risk",
+      "name": "Unauthorized Construction or Zoning Violation",
+      "goal_scope": ["Buying", "Selling", "Investing", "Building / Construction", "Developing"],
+      "operator": "OR",
+      "conditions": [
+        {"fact": "unauthorized_construction", "op": "==", "value": true},
+        {"fact": "zoning_compliant", "op": "==", "value": false}
+      ],
+      "action": "flag_zoning_compliance_risk",
+      "severity": "critical",
+      "score_impact": {"legal": -35},
+      "explanation": "Unauthorized construction or zoning non-compliance can result in fines, demolition notices, or denial of utility connections and bank loans.",
+      "recommendation": "Obtain official building plan approval and completion/occupancy certificate from the relevant municipal or development authority.",
+      "required_facts": ["unauthorized_construction", "zoning_compliant"]
+    },
+    {
+      "rule_id": "RISK-003",
+      "category": "risk",
+      "name": "Severe Structural Defects Detected",
+      "goal_scope": ["Buying", "Renting (Tenant)", "Investing", "Selling"],
+      "operator": "OR",
+      "conditions": [
+        {"fact": "structural_cracks_or_foundation", "op": "==", "value": true},
+        {"fact": "severe_dampness_or_leakage", "op": "==", "value": true}
+      ],
+      "action": "flag_structural_safety_risk",
+      "severity": "high",
+      "score_impact": {"condition": -35},
+      "explanation": "Reported foundation/structural cracks or severe dampness/leakage indicate potential structural integrity or waterproofing failures.",
+      "recommendation": "Commission a licensed structural engineer assessment before purchase or occupancy.",
+      "required_facts": ["structural_cracks_or_foundation", "severe_dampness_or_leakage"]
+    },
+    {
+      "rule_id": "RISK-004",
+      "category": "risk",
+      "name": "Environmental Hazard Exposure",
+      "goal_scope": ["Buying", "Investing", "Renting (Tenant)", "Building / Construction", "Developing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "flood_or_hazard_zone", "op": "==", "value": true}
+      ],
+      "action": "flag_location_hazard_risk",
+      "severity": "high",
+      "score_impact": {"location": -25},
+      "explanation": "Location in a flood, landslide, or seismic hazard zone increases insurance costs, maintenance, and long-term capital risk.",
+      "recommendation": "Verify drainage, elevation, building seismic code compliance, and hazard insurance availability.",
+      "required_facts": ["flood_or_hazard_zone"]
+    },
+    {
+      "rule_id": "CONST-001",
+      "category": "construction",
+      "name": "Insufficient Construction Contingency",
+      "goal_scope": ["Building / Construction", "Developing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "contingency_pct", "op": "<", "value": 10.0}
+      ],
+      "action": "flag_low_contingency",
+      "severity": "moderate",
+      "score_impact": {"financial": -15},
+      "explanation": "A construction contingency below 10% is typically insufficient to absorb material price fluctuations and site surprises.",
+      "recommendation": "Budget at least 10–15% contingency and obtain fixed-price or milestone-capped contractor quotes.",
+      "required_facts": ["contingency_pct"]
+    },
+    {
+      "rule_id": "CONST-002",
+      "category": "construction",
+      "name": "Missing Building Permits or Utilities",
+      "goal_scope": ["Building / Construction", "Developing"],
+      "operator": "OR",
+      "conditions": [
+        {"fact": "permits_approved", "op": "==", "value": false},
+        {"fact": "utilities_available", "op": "==", "value": false}
+      ],
+      "action": "flag_development_readiness",
+      "severity": "high",
+      "score_impact": {"legal": -25, "location": -15},
+      "explanation": "Building permits or core utilities (water, electricity, sewerage) are not yet secured, which can halt construction or delay occupancy.",
+      "recommendation": "Secure development authority map approval and utility NOCs before mobilizing a contractor.",
+      "required_facts": ["permits_approved", "utilities_available"]
+    },
+    {
+      "rule_id": "CONST-003",
+      "category": "construction",
+      "name": "Negative or Thin Development Margin",
+      "goal_scope": ["Building / Construction", "Developing"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "gross_development_margin_pct", "op": "<", "value": 15.0}
+      ],
+      "action": "flag_thin_development_margin",
+      "severity": "high",
+      "score_impact": {"investment": -25},
+      "explanation": "An estimated gross development margin below 15% leaves minimal buffer for cost overruns, delays, or market softening.",
+      "recommendation": "Re-evaluate construction cost assumptions, phasing, or target sale/rental pricing with a quantity surveyor.",
+      "required_facts": ["gross_development_margin_pct"]
+    },
+    {
+      "rule_id": "DATA-001",
+      "category": "data_quality",
+      "name": "Low Data Completeness Warning",
+      "goal_scope": ["Buying", "Selling", "Renting (Tenant)", "Leasing (Landlord)", "Investing", "Building / Construction", "Developing", "General Consultation"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "data_completeness_pct", "op": "<", "value": 60.0}
+      ],
+      "action": "flag_insufficient_data",
+      "severity": "high",
+      "score_impact": {},
+      "explanation": "Fewer than 60% of key assessment inputs were provided, so any score or financial metric is preliminary with low confidence.",
+      "recommendation": "Supply missing price, area, condition, and legal verification details for a higher-confidence evaluation.",
+      "required_facts": ["data_completeness_pct"]
+    },
+    {
+      "rule_id": "DATA-002",
+      "category": "data_quality",
+      "name": "No Comparable Market Data Provided",
+      "goal_scope": ["Buying", "Selling", "Investing", "General Consultation"],
+      "operator": "AND",
+      "conditions": [
+        {"fact": "has_comparable_data", "op": "==", "value": false}
+      ],
+      "action": "flag_unverified_market_value",
+      "severity": "moderate",
+      "score_impact": {},
+      "explanation": "No verified comparable sales or market listings were provided; valuation is limited to preliminary user-input estimates.",
+      "recommendation": "Gather 3–5 recent comparable sales in the same locality or engage a licensed appraiser.",
+      "required_facts": ["has_comparable_data"]
+    }
+  ]
+}

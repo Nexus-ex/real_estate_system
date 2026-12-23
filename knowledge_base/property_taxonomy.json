@@ -1,0 +1,155 @@
+{
+  "user_goals": [
+    "Buying",
+    "Selling",
+    "Renting (Tenant)",
+    "Leasing (Landlord)",
+    "Investing",
+    "Building / Construction",
+    "Developing",
+    "Property Management",
+    "Property Comparison",
+    "General Consultation"
+  ],
+  "property_categories": {
+    "Residential": [
+      "House",
+      "Apartment",
+      "Flat",
+      "Studio",
+      "Villa",
+      "Duplex",
+      "Townhouse",
+      "Residential Plot",
+      "Farmhouse",
+      "Room"
+    ],
+    "Commercial": [
+      "Office",
+      "Retail Shop",
+      "Shopping Unit",
+      "Warehouse",
+      "Industrial Unit",
+      "Hotel",
+      "Restaurant",
+      "Commercial Plot",
+      "Mixed-Use Building"
+    ],
+    "Industrial": [
+      "Factory",
+      "Warehouse",
+      "Logistics Hub",
+      "Industrial Plot"
+    ],
+    "Agricultural": [
+      "Agricultural Land",
+      "Orchard",
+      "Farm"
+    ],
+    "Mixed-Use": [
+      "Mixed-Use Building",
+      "Shop-cum-Flat"
+    ],
+    "Vacant Land": [
+      "Residential Land",
+      "Commercial Land",
+      "Undeveloped Land",
+      "Subdivided Land"
+    ],
+    "Development Land": [
+      "Housing Scheme Land",
+      "Commercial Development Plot",
+      "Subdivided Land"
+    ],
+    "Rental Property": [
+      "Residential Rental",
+      "Commercial Rental",
+      "Multi-Family Unit"
+    ],
+    "Other": [
+      "Custom Property Type"
+    ]
+  },
+  "location_types": [
+    "Urban",
+    "Suburban",
+    "Peri-Urban",
+    "Rural"
+  ],
+  "construction_statuses": [
+    "Completed / Ready to Move",
+    "Under Construction",
+    "Renovation Required",
+    "Grey Structure",
+    "Vacant / Unbuilt Land"
+  ],
+  "ownership_types": [
+    "Freehold",
+    "Leasehold",
+    "Allotment / Society File",
+    "Power of Attorney",
+    "Joint / Inherited",
+    "Unknown"
+  ],
+  "currencies": [
+    "PKR",
+    "USD",
+    "EUR",
+    "GBP",
+    "AED",
+    "SAR",
+    "CAD",
+    "AUD",
+    "INR"
+  ],
+  "default_scoring_weights": {
+    "Buying": {
+      "financial": 0.25,
+      "location": 0.20,
+      "condition": 0.15,
+      "legal": 0.15,
+      "requirement_match": 0.15,
+      "investment": 0.10
+    },
+    "Investing": {
+      "financial": 0.30,
+      "location": 0.20,
+      "condition": 0.10,
+      "legal": 0.15,
+      "requirement_match": 0.05,
+      "investment": 0.20
+    },
+    "Renting (Tenant)": {
+      "financial": 0.25,
+      "location": 0.25,
+      "condition": 0.20,
+      "legal": 0.10,
+      "requirement_match": 0.20,
+      "investment": 0.00
+    },
+    "Leasing (Landlord)": {
+      "financial": 0.25,
+      "location": 0.20,
+      "condition": 0.15,
+      "legal": 0.15,
+      "requirement_match": 0.10,
+      "investment": 0.15
+    },
+    "Selling": {
+      "financial": 0.25,
+      "location": 0.20,
+      "condition": 0.20,
+      "legal": 0.20,
+      "requirement_match": 0.10,
+      "investment": 0.05
+    },
+    "Building / Construction": {
+      "financial": 0.25,
+      "location": 0.20,
+      "condition": 0.10,
+      "legal": 0.25,
+      "requirement_match": 0.10,
+      "investment": 0.10
+    }
+  }
+}
